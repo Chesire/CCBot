@@ -78,9 +78,34 @@ async function trackLostMessage(message) {
   }
 }
 
+const twitterLinkRegex =
+  /https?:\/\/(www\.)?(twitter\.com|x\.com)(\/[^\s]*)?/gi;
+
+async function fixTwitterLinks(message) {
+  if (message.author.bot) return;
+  if (!twitterLinkRegex.test(message.content)) return;
+
+  twitterLinkRegex.lastIndex = 0;
+  const fixedContent = message.content.replace(
+    twitterLinkRegex,
+    (match, www, domain, path) => `https://fixupx.com${path ?? ""}`,
+  );
+
+  try {
+    await message.delete();
+    await message.channel.send({
+      content: `${message.author} sent ${fixedContent}`,
+      allowedMentions: { users: [message.author.id] },
+    });
+  } catch (error) {
+    console.error("Failed to fix Twitter link:", error);
+  }
+}
+
 module.exports = {
   name: Events.MessageCreate,
   async execute(message) {
+    await fixTwitterLinks(message);
     await replyToPurple(message);
     await trackMessage(message);
   },
