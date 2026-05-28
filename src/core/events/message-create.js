@@ -78,17 +78,24 @@ async function trackLostMessage(message) {
   }
 }
 
-const twitterLinkRegex =
-  /https?:\/\/(www\.)?(twitter\.com|x\.com)(\/[^\s]*)?/gi;
+const socialLinkRegex =
+  /https?:\/\/(www\.)?(twitter\.com|x\.com|instagram\.com)(\/[^\s]*)?/gi;
 
-async function fixTwitterLinks(message) {
+const domainReplacements = {
+  "twitter.com": "fixupx.com",
+  "x.com": "fixupx.com",
+  "instagram.com": "kkinstagram.com",
+};
+
+async function fixSocialLinks(message) {
   if (message.author.bot) return;
-  if (!twitterLinkRegex.test(message.content)) return;
+  if (!socialLinkRegex.test(message.content)) return;
 
-  twitterLinkRegex.lastIndex = 0;
+  socialLinkRegex.lastIndex = 0;
   const fixedContent = message.content.replace(
-    twitterLinkRegex,
-    (match, www, domain, path) => `https://fixupx.com${path ?? ""}`,
+    socialLinkRegex,
+    (match, www, domain, path) =>
+      `https://${domainReplacements[domain.toLowerCase()]}${path ?? ""}`,
   );
 
   try {
@@ -98,14 +105,14 @@ async function fixTwitterLinks(message) {
       allowedMentions: { users: [message.author.id] },
     });
   } catch (error) {
-    console.error("Failed to fix Twitter link:", error);
+    console.error("Failed to fix social link:", error);
   }
 }
 
 module.exports = {
   name: Events.MessageCreate,
   async execute(message) {
-    await fixTwitterLinks(message);
+    await fixSocialLinks(message);
     await replyToPurple(message);
     await trackMessage(message);
   },
