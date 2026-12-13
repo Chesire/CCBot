@@ -49,7 +49,13 @@ src/
     │       ├── shameeventsdb.js
     │       └── shame-events-repository.js
     └── wrapped/                # Wrapped/stats feature
-        └── wrapped-command.js
+        ├── wrapped-command.js
+        ├── service/
+        │   └── wrapped-service.js
+        ├── presentation/
+        │   └── wrapped-presentation.js
+        └── data/
+            └── wrapped-repository.js   # Reads core/data/eventdb.js
 
 config.json                     # Bot configuration (token, IDs)
 data/                          # SQLite database files
@@ -74,7 +80,9 @@ entrypoint.sh                  # Container entrypoint script
 - `remove` - Remove shame role from a user
 
 ### Wrapped Feature
-- `show` - Display server wrapped/statistics data
+Only available during wrapped season (Dec 25 - Jan 31, see `wrapped-service.js`). January shows the previous year.
+- `show` - Post the server wrapped as embed cards (overview, top messages, busiest channels, shamed, missed challenges, times lost)
+- `me` - Show the caller's own stats and server rank (ephemeral)
 
 ## Development Notes
 - **Code Style**: Prettier (auto-formatting) + ESLint (linting)

@@ -21,6 +21,15 @@ const challengeRepository = {
     });
   },
 
+  /**
+   * Returns [{ timeframe, count }] for every timeframe with challenges
+   */
+  async countByTimeframe() {
+    return await challengedb.Challenges.count({
+      group: ["timeframe"],
+    });
+  },
+
   async destroy(id) {
     return await challengedb.Challenges.destroy({
       where: { id: id },
