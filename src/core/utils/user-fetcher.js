@@ -1,48 +1,41 @@
 class UserFetcher {
+  /**
+   * Resolves ids to guild members first so server nicknames are used,
+   * falling back to the global user for anyone who has left the guild
+   */
   static async fetchUsersByIds(userIds, guild, client) {
     const userMap = {};
+    if (userIds.length === 0) {
+      return userMap;
+    }
 
-    for (const userId of userIds) {
-      console.log(`[UserFetcher] Attempting to fetch member ${userId}...`);
-      const cachedUser = client.users.cache.get(userId);
-      if (cachedUser) {
-        console.log(`[UserFetcher] Found ${userId} in Discord cache`);
-        userMap[userId] = cachedUser;
-        continue;
-      }
+    try {
+      console.log(`[UserFetcher] fetching ${userIds.length} guild members...`);
+      const members = await guild.members.fetch({ user: userIds });
+      members.forEach((member) => {
+        userMap[member.id] = member;
+      });
+    } catch (error) {
+      console.log(
+        `[UserFetcher] Failed to fetch guild members: ${error.message}`,
+      );
+    }
 
+    for (const userId of userIds.filter((id) => !userMap[id])) {
       try {
         console.log(
-          `[UserFetcher] Attempting to fetch member from guild ${userId}...`,
+          `[UserFetcher] ${userId} not in guild, fetching from client...`,
         );
-        const member = await guild.members.fetch(userId);
-        console.log(
-          `[UserFetcher] Successfully fetched member: ${member.displayName}`,
-        );
-        userMap[userId] = member;
+        userMap[userId] = await client.users.fetch(userId);
       } catch (error) {
-        console.log(
-          `[UserFetcher] Failed to fetch from guild: ${error.message}`,
-        );
-        try {
-          console.log(
-            `[UserFetcher] Attempting to fetch member from client ${userId}...`,
-          );
-          const user = await client.users.fetch(userId);
-          console.log(
-            `[UserFetcher] Successfully fetched user: ${user.displayName}`,
-          );
-          userMap[userId] = user;
-        } catch (error2) {
-          console.log(`[UserFetcher] Failed to fetch user: ${error2.message}`);
-          userMap[userId] = {
-            id: userId,
-            username: `User ${userId}`,
-            displayName: `User ${userId}`,
-            bot: false,
-            avatar: null,
-          };
-        }
+        console.log(`[UserFetcher] Failed to fetch user: ${error.message}`);
+        userMap[userId] = {
+          id: userId,
+          username: `User ${userId}`,
+          displayName: `User ${userId}`,
+          bot: false,
+          avatar: null,
+        };
       }
     }
 
